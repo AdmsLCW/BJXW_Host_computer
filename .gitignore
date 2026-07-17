@@ -1,0 +1,8 @@
+# Local build and deployment artifacts
+build/
+build-*/
+dist/
+
+# Qt Creator and macOS metadata
+*.user
+.DS_Store

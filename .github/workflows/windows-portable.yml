@@ -1,0 +1,34 @@
+name: Build Windows portable package
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: "6.8.3"
+          arch: win64_msvc2022_64
+          modules: qtserialport
+      - name: Configure
+        run: cmake -S . -B build-windows -A x64
+      - name: Build
+        run: cmake --build build-windows --config Release --parallel
+      - name: Deploy Qt runtime
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/HistRamTool-windows-x64
+          Copy-Item build-windows/Release/HistRamTool.exe dist/HistRamTool-windows-x64/
+          windeployqt.exe --release --compiler-runtime --no-translations --no-system-d3d-compiler --dir dist/HistRamTool-windows-x64 dist/HistRamTool-windows-x64/HistRamTool.exe
+          Compress-Archive -Path dist/HistRamTool-windows-x64/* -DestinationPath dist/HistRamTool-windows-x64.zip
+      - name: Upload portable package
+        uses: actions/upload-artifact@v4
+        with:
+          name: HistRamTool-windows-x64
+          path: dist/HistRamTool-windows-x64.zip
