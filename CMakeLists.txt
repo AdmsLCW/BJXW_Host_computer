@@ -10,6 +10,15 @@ set(CMAKE_AUTORCC ON)
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets SerialPort)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets SerialPort)
 
+include(FetchContent)
+FetchContent_Declare(
+    QXlsx
+    GIT_REPOSITORY https://github.com/QtExcel/QXlsx.git
+    GIT_TAG v1.5.1.1
+    SOURCE_SUBDIR QXlsx
+)
+FetchContent_MakeAvailable(QXlsx)
+
 add_executable(HistRamTool
     main.cpp
     mainwindow.h
@@ -23,4 +32,5 @@ endif()
 target_link_libraries(HistRamTool PRIVATE
     Qt${QT_VERSION_MAJOR}::Widgets
     Qt${QT_VERSION_MAJOR}::SerialPort
+    QXlsx::QXlsx
 )
